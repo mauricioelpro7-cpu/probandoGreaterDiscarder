@@ -105,7 +105,8 @@ export const storage = (function () {
   }
 
   function setOption(prop, value, callback) {
-    // log('setOption', prop, value);
+    // Add a log to trace overwrites of DISCARD_TIME
+    log('setOption', prop, value);
     var valueByProp = {};
     valueByProp[prop] = value;
     setOptions(valueByProp, callback || noop);
@@ -115,8 +116,6 @@ export const storage = (function () {
     // warn('setOptions', newOptions);
 
     chrome.storage.local.get(null, function (localOptions) {
-    // getOptions((mergedOptions) => {
-      // log('setOptions curOptions', ...logOpt(mergedOptions));
 
       const mergedOptions = getMergedOptions(localOptions);
 
@@ -124,6 +123,11 @@ export const storage = (function () {
         if (newOptions.hasOwnProperty(prop)) {
           mergedOptions[prop] = newOptions[prop];
         }
+      }
+
+      // DEBUG: log whenever timeToDiscard is about to be saved
+      if (mergedOptions[self.DISCARD_TIME] !== undefined) {
+        log('setOptions: saving timeToDiscard =', mergedOptions[self.DISCARD_TIME]);
       }
 
       if (mergedOptions[self.SYNC_OPTIONS]) {
